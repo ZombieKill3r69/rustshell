@@ -1,27 +1,34 @@
+use std::{
+    io::{Write, stdin, stdout}, process::{
+        Command,
+        exit,
+    }, str::SplitWhitespace,
+};
+
 fn main() {
+
     loop {
 
+        // Display prompt for use to input
+        print!("> ");
+        stdout().flush().unwrap();
+
         let mut input: String = String::new();
+        stdin().read_line(&mut input).unwrap();
 
-        std::io::stdin()
-            .read_line(&mut input)
-            .expect("Expected command, no command given");
+        let mut parts: SplitWhitespace = input.trim().split_whitespace();
+        let command: String = parts.next().unwrap().to_string();
+        let args: SplitWhitespace = parts;
 
-        let command: String = input
-            .split_whitespace()
-            .next()
-            .unwrap_or("")
-            .to_string();
+        if command == "exit" {
+            exit(0x0010)
+        }
 
-        let mut args = input.split_whitespace();
-        let command: String = args.next().unwrap_or("").to_string();
-
-        let output = std::process::Command::new(&command)
+        let mut child = Command::new(command)
             .args(args)
-            .stdin(std::process::Stdio::inherit())
-            .stdout(std::process::Stdio::inherit())
-            .stderr(std::process::Stdio::inherit())
-            .status()
+            .spawn()
             .unwrap();
+
+        child.wait().unwrap();
     }
 }
