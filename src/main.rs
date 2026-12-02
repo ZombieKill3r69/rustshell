@@ -10,11 +10,21 @@ fn main() {
 
     let mut working_dir: PathBuf = PathBuf::from(env::var("HOME")
         .expect("HOME is not set"));
+    let home_directory: String = env::var("HOME").unwrap().to_string();
 
     loop {
 
+        // Convert working directory to string for display and formating
+        let mut display_directory: String = (working_dir.to_string_lossy()).to_string();
+
+        // If in home directory then replace /home/username with ~
+        if display_directory.contains(&home_directory) {
+            display_directory.drain(0..home_directory.len());
+            display_directory = format!("~{display_directory}");
+        }
+
         // Display prompt for use to input
-        print!("\x1b[32m{}\x1b[0m ~> ", &working_dir.to_string_lossy());
+        print!("\x1b[32m{}\x1b[0m ~> ", display_directory);
         stdout().flush().unwrap();
 
         // Get input from user
