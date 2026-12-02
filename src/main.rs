@@ -14,7 +14,7 @@ fn main() {
     loop {
 
         // Display prompt for use to input
-        print!("{} ~> ", &working_dir.to_string_lossy());
+        print!("\x1b[32m{}\x1b[0m ~> ", &working_dir.to_string_lossy());
         stdout().flush().unwrap();
 
         // Get input from user
@@ -65,6 +65,5 @@ fn main() {
                 continue;
             }
         };
-
     }
 }
