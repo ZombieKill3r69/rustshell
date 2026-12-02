@@ -1,18 +1,20 @@
 use std::{
+    env,
     io::{Write, stdin, stdout},
-    path::Path,
-    process::{Command, exit,},
+    path::PathBuf,
+    process::{Command, exit},
     str::SplitWhitespace,
 };
 
 fn main() {
 
-    let working_dir = Path::new("/home/me/");
+    let mut working_dir: PathBuf = PathBuf::from(env::var("HOME")
+        .expect("HOME is not set"));
 
     loop {
 
         // Display prompt for use to input
-        print!("{} ~> ", working_dir.to_string_lossy());
+        print!("{} ~> ", &working_dir.to_string_lossy());
         stdout().flush().unwrap();
 
         // Get input from user
@@ -22,15 +24,41 @@ fn main() {
         // Format the command from its arguments
         let mut parts: SplitWhitespace = input.trim().split_whitespace();
         let command: String = parts.next().unwrap().to_string();
-        let args: SplitWhitespace = parts;
+        let mut args: SplitWhitespace = parts;
 
         // Exit the shell
         if command == "exit" {
             exit(0x0010)
         }
 
+        // Change the current working directory
+        if command == "cd" {
+            if let Some(arg) = args.next() {
+                match arg {
+                    ".." => {
+                        working_dir.pop();
+                    }
+                    "." => {}
+                    other => {
+                        working_dir.push(other);
+                    }
+                }
+
+                if let Err(error) = std::env::set_current_dir(&working_dir) {
+                    eprintln!("cd: {error}");
+                }
+            }
+
+            // Dont handle as normal command after
+            continue;
+        }
+
         // Run command and check for and handle errors
-        let _child = match Command::new(command).args(args).spawn() {
+        let _child = match Command::new(command)
+            .current_dir(&working_dir)
+            .args(args)
+            .spawn()
+        {
             Ok(mut child) => child.wait().unwrap(),
             Err(err) => {
                 eprintln!("Commad {} not found", err);
