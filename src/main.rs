@@ -9,6 +9,7 @@ use std::{
 
 fn main() {
 
+    // Init some variabled use in the programs
     let mut working_dir: PathBuf = PathBuf::from(env::var("HOME")
         .expect("HOME is not set"));
     let home_directory: String = env::var("HOME").unwrap().to_string();
