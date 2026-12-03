@@ -1,5 +1,6 @@
 use std::{
     env,
+    fs,
     io::{Write, stdin, stdout},
     path::PathBuf,
     process::{Command, exit},
@@ -41,6 +42,12 @@ fn main() {
             exit(0x0010)
         }
 
+        // Dont allow the use to run commands as root
+        if command == "sudo" || command == "su" {
+            println!("Do not run commands as root as there is high risk of unexpected beavior");
+            continue;
+        }
+
         // Change the current working directory
         if command == "cd" {
             if let Some(arg) = args.next() {
@@ -50,7 +57,9 @@ fn main() {
                     }
                     "." => {}
                     other => {
-                        working_dir.push(other);
+                        if fs::exists(other).unwrap() {
+                            working_dir.push(other);
+                        }
                     }
                 }
 
