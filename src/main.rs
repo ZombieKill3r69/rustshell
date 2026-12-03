@@ -59,6 +59,8 @@ fn main() {
                     other => {
                         if fs::exists(other).unwrap() {
                             working_dir.push(other);
+                        } else {
+                            println!("No directory found called: '{other}'");
                         }
                     }
                 }
@@ -67,20 +69,19 @@ fn main() {
                     eprintln!("cd: {error}");
                 }
             }
-
             // Dont handle as normal command after
             continue;
         }
 
         // Run command and check for and handle errors
-        let _child = match Command::new(command)
+        match Command::new(&command)
             .current_dir(&working_dir)
             .args(args)
             .spawn()
         {
             Ok(mut child) => child.wait().unwrap(),
-            Err(err) => {
-                eprintln!("Commad {} not found", err);
+            Err(_) => {
+                eprintln!("Commad '{}' not found", &command);
                 continue;
             }
         };
