@@ -6,6 +6,7 @@ use std::{
     process::{Command, exit},
     str::SplitWhitespace,
 };
+use users::{get_user_by_uid, get_current_uid};
 
 fn main() {
 
@@ -13,6 +14,8 @@ fn main() {
     let mut working_dir: PathBuf = PathBuf::from(env::var("HOME")
         .expect("HOME is not set"));
     let home_directory: String = env::var("HOME").unwrap().to_string();
+    let hostname: String = hostname::get().unwrap().into_string().unwrap();
+    let username = (get_user_by_uid(get_current_uid()).unwrap()).name().to_string_lossy().to_string();
 
     loop {
 
@@ -26,8 +29,8 @@ fn main() {
         }
 
         // Display prompt for use to input
-        print!("\x1b[32m{}\x1b[0m ~> ", display_directory);
-        stdout().flush().unwrap();
+        print!("{username}\x1b[32m@\x1b[0m{hostname}\n\x1b[32m{display_directory}\x1b[0m ~> ");
+            stdout().flush().unwrap();
 
         // Get input from user
         let mut input: String = String::new();
