@@ -63,6 +63,10 @@ fn main() {
                         working_dir.pop();
                     }
                     "." => {}
+                    "~" => {
+                        working_dir = PathBuf::from(env::var("HOME")
+                            .expect("HOME is not set"));
+                    }
                     other => {
                         if fs::exists(other).unwrap() {
                             working_dir.push(other);
