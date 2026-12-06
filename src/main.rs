@@ -15,7 +15,10 @@ fn main() {
         .expect("HOME is not set"));
     let home_directory: String = env::var("HOME").unwrap().to_string();
     let hostname: String = hostname::get().unwrap().into_string().unwrap();
-    let username = (get_user_by_uid(get_current_uid()).unwrap()).name().to_string_lossy().to_string();
+    let username = (get_user_by_uid(get_current_uid()).unwrap())
+        .name()
+        .to_string_lossy()
+        .to_string();
 
     loop {
 
