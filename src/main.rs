@@ -47,6 +47,9 @@ fn main() {
         let mut input: String = String::new();
         stdin().read_line(&mut input).unwrap();
 
+        // If no command is given then skip
+        if input == "\n" { continue; }
+
         // Format the command from its arguments
         let mut parts: SplitWhitespace = input.trim().split_whitespace();
         let command: String = parts.next().unwrap().to_string();
