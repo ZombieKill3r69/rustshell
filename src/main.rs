@@ -1,6 +1,5 @@
 use std::{
     env,
-    fs,
     io::{Write, stdin, stdout},
     path::PathBuf,
     process::{Command, exit},
@@ -65,30 +64,33 @@ fn main() {
         }
 
         // Change the current working directory
+
         if command == "cd" {
             if let Some(arg) = args.next() {
-                match arg {
-                    ".." => {
-                        working_dir.pop();
+                let target = match arg {
+                    "~" => PathBuf::from(&client_info.home_dir),
+                    _ if arg.starts_with("~/") => {
+                        PathBuf::from(&client_info.home_dir).join(&arg[2..])
                     }
-                    "." => {}
-                    other => {
-                        if other.contains('~') {
-                            working_dir = PathBuf::from(env::var("HOME")
-                                .expect("HOME is not set"));
-                        } else if fs::exists(other).unwrap() {
-                            working_dir.push(other);
+                    _ => {
+                        let path = PathBuf::from(arg);
+                        if path.is_absolute() {
+                            path
                         } else {
-                            println!("No directory found called: '{other}'");
+                            working_dir.join(path)
                         }
                     }
-                }
+                };
 
-                if let Err(error) = std::env::set_current_dir(&working_dir) {
-                    eprintln!("cd: {error}");
+                if target.is_dir() {
+                    working_dir = target;
+                    if let Err(error) = std::env::set_current_dir(&working_dir) {
+                        eprintln!("cd: {error}");
+                    }
+                } else {
+                    eprintln!("cd: no such directory: {arg}");
                 }
             }
-            // Dont handle as normal command after
             continue;
         }
 
