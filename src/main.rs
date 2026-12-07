@@ -6,19 +6,23 @@ use std::{
     process::{Command, exit},
     str::SplitWhitespace,
 };
-use users::{get_user_by_uid, get_current_uid};
+
+struct ClientInfo {
+    home_dir:   String,
+    hostname:   String,
+    username:   String,
+}
 
 fn main() {
 
     // Init some variabled use in the programs
     let mut working_dir: PathBuf = PathBuf::from(env::var("HOME")
         .expect("HOME is not set"));
-    let home_directory: String = env::var("HOME").unwrap().to_string();
-    let hostname: String = hostname::get().unwrap().into_string().unwrap();
-    let username = (get_user_by_uid(get_current_uid()).unwrap())
-        .name()
-        .to_string_lossy()
-        .to_string();
+    let client_info = ClientInfo {
+        home_dir: env::var("HOME").unwrap().to_string(),
+        hostname: hostname::get().unwrap().into_string().unwrap().to_string(),
+        username: users::get_current_username().unwrap().into_string().unwrap(),
+    };
 
     loop {
 
@@ -26,14 +30,19 @@ fn main() {
         let mut display_directory: String = (working_dir.to_string_lossy()).to_string();
 
         // If in home directory then replace /home/username with ~
-        if display_directory.contains(&home_directory) {
-            display_directory.drain(0..home_directory.len());
+        if display_directory.contains(&client_info.home_dir) {
+            display_directory.drain(0..client_info.home_dir.len());
             display_directory = format!("~{display_directory}");
         }
 
         // Display prompt for use to input
-        print!("{username}\x1b[32m@\x1b[0m{hostname}\n\x1b[32m{display_directory}\x1b[0m ~> ");
-            stdout().flush().unwrap();
+        print!("{0}\x1b[32m@\x1b[0m{1}\n\x1b[32m{2}\x1b[0m ~> ",
+            client_info.username,
+            client_info.hostname,
+            display_directory);
+
+        // Clear input or something like that
+        stdout().flush().unwrap();
 
         // Get input from user
         let mut input: String = String::new();
