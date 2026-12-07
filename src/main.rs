@@ -67,7 +67,6 @@ fn main() {
         }
 
         // Change the current working directory
-
         if command == "cd" {
             if let Some(arg) = args.next() {
                 let target = match arg {
@@ -111,3 +110,4 @@ fn main() {
         };
     }
 }
+
