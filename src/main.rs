@@ -2,7 +2,7 @@ use std::{
     env,
     io::{Write, stdin, stdout},
     path::PathBuf,
-    process::{Command, exit},
+    process::Command,
     str::SplitWhitespace,
 };
 
@@ -47,6 +47,7 @@ fn main() {
         let mut input: String = String::new();
         stdin().read_line(&mut input).unwrap();
 
+
         // If no command is given then skip
         if input == "\n" { continue; }
 
@@ -55,57 +56,58 @@ fn main() {
         let command: String = parts.next().unwrap().to_string();
         let mut args: SplitWhitespace = parts;
 
-        // Exit the shell
-        if command == "exit" {
-            exit(0x0010)
-        }
+        match command.as_str() {
 
-        // Dont allow the use to run commands as root
-        if command == "sudo" || command == "su" {
-            println!("Do not run commands as root as there is high risk of unexpected beavior");
-            continue;
-        }
+            // Exit the shell
+            "exit" | "quit" => {
+                return
+            }
 
-        // Change the current working directory
-        if command == "cd" {
-            if let Some(arg) = args.next() {
-                let target = match arg {
-                    "~" => PathBuf::from(&client_info.home_dir),
-                    _ if arg.starts_with("~/") => {
-                        PathBuf::from(&client_info.home_dir).join(&arg[2..])
-                    }
-                    _ => {
-                        let path = PathBuf::from(arg);
-                        if path.is_absolute() {
-                            path
-                        } else {
-                            working_dir.join(path)
+            // Change the current working directory
+            "cd" => {
+                if let Some(arg) = args.next() {
+                    let target = match arg {
+                        "~" => PathBuf::from(&client_info.home_dir),
+                        _ if arg.starts_with("~/") => {
+                            PathBuf::from(&client_info.home_dir).join(&arg[2..])
                         }
+                        _ => {
+                            let path = PathBuf::from(arg);
+                            if path.is_absolute() {
+                                path
+                            } else {
+                                working_dir.join(path)
+                            }
+                        }
+                    };
+
+                    if target.is_dir() {
+                        working_dir = target;
+                        if let Err(error) = std::env::set_current_dir(&working_dir) {
+                            eprintln!("cd: {error}");
+                        } else {
+                            working_dir = env::current_dir().unwrap();
+                        }
+                    } else {
+                        eprintln!("cd: no such directory: {arg}");
+                    }
+                }
+                continue;
+            }
+
+            command => {
+                // Run command and check for and handle errors
+                match Command::new(&command)
+                    .current_dir(&working_dir)
+                    .args(args)
+                    .spawn()
+                {
+                    Ok(mut child) => child.wait().unwrap(),
+                    Err(_) => {
+                        eprintln!("Commad '{}' not found", &command);
+                        continue;
                     }
                 };
-
-                if target.is_dir() {
-                    working_dir = target;
-                    if let Err(error) = std::env::set_current_dir(&working_dir) {
-                        eprintln!("cd: {error}");
-                    }
-                } else {
-                    eprintln!("cd: no such directory: {arg}");
-                }
-            }
-            continue;
-        }
-
-        // Run command and check for and handle errors
-        match Command::new(&command)
-            .current_dir(&working_dir)
-            .args(args)
-            .spawn()
-        {
-            Ok(mut child) => child.wait().unwrap(),
-            Err(_) => {
-                eprintln!("Commad '{}' not found", &command);
-                continue;
             }
         };
     }
